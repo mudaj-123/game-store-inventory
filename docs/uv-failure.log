@@ -1,0 +1,31 @@
+# Sanitized failure captured in the target checkout on 2026-07-22 UTC
+repository=/workspace/game-store-inventory
+branch=work
+commit=d285494f14daa7292e9abfefe020e63a4c8b8f7d
+working_directory=/workspace/game-store-inventory
+uv_version=uv 0.7.22
+shell_python_version=Python 3.14.4
+resolved_project_python=CPython 3.12.13
+python_declaration=.python-version: 3.12
+index_host=pypi.org
+proxy=proxy:8080 (credentials redacted)
+proxy_http_status=403 (CONNECT request); curl reports final origin status 000
+
+$ uv lock
+Using CPython 3.12.13 interpreter at: <redacted-home>/.pyenv/versions/3.12.13/bin/python3.12
+error: Failed to fetch: `https://pypi.org/simple/pytest/`
+  Caused by: Request failed after 3 retries
+  Caused by: error sending request for url (https://pypi.org/simple/pytest/)
+  Caused by: client error (Connect)
+  Caused by: tunnel error: unsuccessful
+
+$ uv lock --offline
+Using CPython 3.12.13 interpreter at: <redacted-home>/.pyenv/versions/3.12.13/bin/python3.12
+No solution: aiosqlite was not found in the local cache.
+
+# Dependency-origin result
+No uv.lock existed in this checkout at capture time, and resolution did not
+complete. The user-referenced earlier itsdangerous log was not present in the checkout.
+Therefore no evidence currently identifies a direct dependency that introduces
+itsdangerous. It was not added to pyproject.toml based on this
+single failed download. Run the inverse-tree command after a lock is obtained.
