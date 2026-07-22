@@ -1,0 +1,4 @@
+barcode,game_name,platform,region,edition,language,publisher,release_year,cover_filename,aliases,source,verified,notes
+0000000000001,示例假游戏A,PS5,UNKNOWN,普通版,,,,,,example,true,明显是假数据，请替换
+0000000000002,示例假游戏B,Nintendo Switch,UNKNOWN,,,,,,,example,false,明显是假数据，请替换
+

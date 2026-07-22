@@ -1,0 +1,81 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  sqlite:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+          enable-cache: true
+      - run: uv sync --extra dev
+      - run: uv run ruff check .
+      - run: uv run python -m compileall -q app tests alembic
+      - run: node --check app/static/app.js
+      - run: node --check app/static/service-worker.js
+      - run: uv run pytest -ra -m "not postgres and not e2e"
+
+  postgres:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: inventory_test
+          POSTGRES_USER: inventory_test
+          POSTGRES_PASSWORD: test-only-password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U inventory_test"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    env:
+      TEST_POSTGRES_URL: postgresql+psycopg://inventory_test:test-only-password@127.0.0.1:5432/inventory_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+          enable-cache: true
+      - run: uv sync --extra dev
+      - run: uv run pytest -ra -m postgres
+
+  mobile-e2e:
+    runs-on: ubuntu-latest
+    env:
+      DATABASE_URL: sqlite:///./e2e.db
+      AUTO_IMPORT_LOCAL_CATALOG: "false"
+      SECRET_KEY: e2e-only-secret-key-not-for-production
+      E2E_BASE_URL: http://127.0.0.1:8000
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+          enable-cache: true
+      - run: uv sync --extra dev --extra e2e
+      - run: uv run playwright install --with-deps chromium
+      - run: uv run alembic upgrade head
+      - run: uv run inventory create-admin admin --password password123
+      - run: uv run uvicorn app.main:app --host 127.0.0.1 --port 8000 > /tmp/inventory.log 2>&1 &
+      - run: |
+          for attempt in {1..30}; do
+            curl --fail http://127.0.0.1:8000/health && exit 0
+            sleep 1
+          done
+          cat /tmp/inventory.log
+          exit 1
+      - run: uv run pytest -ra -m e2e
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mobile-e2e-artifacts
+          path: test-results/
+

@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#16213e"><link rel="manifest" href="/static/manifest.webmanifest">
+  <link rel="stylesheet" href="/static/styles.css"><title>游戏库存</title>
+</head>
+<body>
+<main>
+  <header><div><strong>实体游戏库存</strong><small id="network">● 在线</small></div><button id="focus">恢复扫码焦点</button></header>
+  <section id="login" class="card"><h1>店员登录</h1><form><input name="username" placeholder="用户名" required autocomplete="username"><input name="password" type="password" placeholder="密码" required autocomplete="current-password"><button>登录</button></form></section>
+  <section id="home" hidden><h1>请选择操作</h1><button class="mode in" data-mode="IN"><b>📦</b>连续入库</button><button class="mode out" data-mode="OUT"><b>💰</b>连续出库</button><div class="tools"><button id="undo">撤销上一步</button><button id="history">最近流水</button><button id="admin">管理后台</button><button id="logout">退出登录</button></div></section>
+  <section id="scanner" hidden><div id="mode-title"></div><div id="ready">扫码枪已就绪</div><input id="barcode" inputmode="none" autocomplete="off" aria-label="扫码输入"><div id="result" aria-live="assertive">等待扫码…</div><button id="manual">手动输入条码</button><button id="exit">退出扫码</button></section>
+</main>
+<dialog id="unknown"><form method="dialog"><h2>补录未知商品</h2><input id="game-name" placeholder="游戏名称"><select id="platform"><option>PS5</option><option>PS4</option><option value="SWITCH">Switch</option><option value="SWITCH2">Switch 2</option></select><button value="confirm" id="confirm">确认并入库</button><button value="pending" id="pending">暂存为待识别</button><button value="cancel">取消</button></form></dialog>
+<dialog id="panel"><form method="dialog"><h2 id="panel-title">管理后台</h2><div id="panel-body"></div><button value="close">关闭</button></form></dialog>
+<script src="/static/app.js"></script></body></html>
